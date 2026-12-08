@@ -114,8 +114,17 @@ nav a:hover { opacity: 1; text-decoration: none; }
 .text-link { font-size: 17px; }
 
 /* Hero */
-.hero { padding: 140px 0 72px; text-align: center; }
+.hero { padding: 96px 0 72px; text-align: center; }
 .hero-copy { max-width: 860px; }
+.avatar {
+  display: block;
+  width: 160px;
+  height: 160px;
+  margin: 0 auto 32px;
+  border-radius: 50%;
+  object-fit: cover;
+  box-shadow: 0 0 0 6px #fff, var(--shadow);
+}
 .hero .eyebrow { display: inline-block; }
 .status-dot {
   display: inline-block;
@@ -180,7 +189,7 @@ nav a:hover { opacity: 1; text-decoration: none; }
 
 .work-grid {
   display: grid;
-  grid-template-columns: repeat(2, 1fr);
+  grid-template-columns: 1fr;
   gap: 20px;
 }
 .work-card {
