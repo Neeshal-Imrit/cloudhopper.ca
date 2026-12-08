@@ -1,12 +1,11 @@
-# Cloud Hopper
+# Neeshal Imrit — personal site
 
 The personal portfolio site for Neeshal Imrit. It is a lightweight, dependency-free static site with:
 
+- A clean, Apple-inspired design: system font, generous white space, large headlines and soft rounded cards
 - A recruiter-focused introduction and contact CTAs
-- Responsive editorial layouts for work, background, and skills
-- An animated CSS rabbit hopping across a cloud
-- The “Cloud Hopper” riddle and cloud-computing story
-- Small interactive work-card status messages
+- Work, experience, education and skills sections
+- Gentle fade-in animations as sections scroll into view (disabled when the visitor prefers reduced motion)
 
 ## Run locally
 
