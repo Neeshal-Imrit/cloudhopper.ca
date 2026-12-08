@@ -190,6 +190,8 @@ nav a:hover { opacity: 1; text-decoration: none; }
 }
 .work-card:hover { transform: translateY(-4px); box-shadow: var(--shadow-hover); }
 .work-card.featured { grid-column: 1 / -1; }
+.org-row { display: flex; align-items: center; gap: 10px; margin-bottom: 18px; font-size: 15px; font-weight: 600; color: var(--ink); }
+.org-emblem { height: 32px; width: auto; }
 .card-tag { font-size: 14px; font-weight: 600; color: var(--accent); margin-bottom: 10px; }
 .work-card h3 { font-size: 32px; margin-bottom: 14px; }
 .work-card > p:not(.card-tag) { color: var(--muted); max-width: 620px; }
