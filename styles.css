@@ -207,8 +207,6 @@ nav a:hover { opacity: 1; text-decoration: none; }
 .visual-cloud { background: linear-gradient(135deg, #e8f1ff, #f1ecff); min-height: 180px; }
 .visual-cloud .glyph { font-size: 56px; font-weight: 700; color: var(--accent); letter-spacing: -0.04em; }
 .visual-cloud .pill { background: #fff; padding: 8px 16px; border-radius: 980px; font-weight: 600; color: #7b5cff; box-shadow: var(--shadow); }
-.visual-web { background: linear-gradient(135deg, #fff0ee, #fff7f0); flex-direction: column; gap: 10px; }
-.visual-web svg { width: 64px; height: 64px; }
 .visual-signal { background: linear-gradient(135deg, #0b1630, #1d2b55); color: #c9d6f2; flex-direction: column; gap: 10px; }
 .csa-badge {
   display: inline-flex; align-items: center; gap: 8px;
