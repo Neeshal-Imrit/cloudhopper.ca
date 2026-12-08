@@ -1,0 +1,74 @@
+# Decap CMS configuration. Open https://cloudhopper.ca/admin/ to write.
+# Sign-in is "Login with GitHub"; saving commits a Markdown file to the repo
+# and Netlify rebuilds the site automatically.
+backend:
+  name: github
+  repo: Neeshal-Imrit/cloudhopper.ca
+  branch: main
+  commit_messages:
+    create: "Add {{collection}} “{{slug}}”"
+    update: "Update {{collection}} “{{slug}}”"
+    delete: "Delete {{collection}} “{{slug}}”"
+    uploadMedia: "Upload “{{path}}”"
+    deleteMedia: "Delete “{{path}}”"
+
+# For writing on your own computer without GitHub: run `npm run cms`
+# in one terminal and `npm run serve` in another, then open /admin/.
+local_backend: true
+
+site_url: https://cloudhopper.ca
+display_url: https://cloudhopper.ca
+logo_url: /assets/images/neeshal.jpg
+
+# Images and attachments you upload are stored here.
+media_folder: assets/uploads
+public_folder: /assets/uploads
+
+collections:
+  - name: writing
+    label: Writing
+    label_singular: Post
+    description: Blog posts. Each post gets its own page at /writing/<slug>/.
+    folder: content/writing
+    create: true
+    slug: "{{slug}}"
+    preview_path: "writing/{{slug}}/"
+    sortable_fields: [date, title]
+    summary: "{{title}} · {{date | date('MMM D, YYYY')}}{{draft | ternary(' · draft', '')}}"
+    fields:
+      - { label: Title, name: title, widget: string }
+      - { label: Publish date, name: date, widget: datetime, date_format: "MMM D, YYYY", time_format: false, format: "YYYY-MM-DD" }
+      - { label: Short description, name: description, widget: text, required: false, hint: "One or two sentences shown on cards and in search results." }
+      - { label: Cover image, name: cover, widget: image, required: false }
+      - { label: Tags, name: tags, widget: list, required: false, hint: "Comma separated, e.g. azure, devops" }
+      - { label: Draft, name: draft, widget: boolean, default: false, hint: "Drafts are hidden on cloudhopper.ca but visible in deploy previews." }
+      - { label: Body, name: body, widget: markdown, hint: "Markdown. Paste any URL and it becomes a link." }
+
+  - name: projects
+    label: Personal projects
+    label_singular: Project
+    description: Personal projects. Each project gets its own page at /projects/<slug>/.
+    folder: content/projects
+    create: true
+    slug: "{{slug}}"
+    preview_path: "projects/{{slug}}/"
+    sortable_fields: [date, title]
+    summary: "{{title}} · {{date | date('MMM YYYY')}}{{draft | ternary(' · draft', '')}}"
+    fields:
+      - { label: Title, name: title, widget: string }
+      - { label: Date, name: date, widget: datetime, date_format: "MMM D, YYYY", time_format: false, format: "YYYY-MM-DD" }
+      - { label: Summary, name: summary, widget: text, required: false, hint: "One or two sentences shown on the project card." }
+      - { label: Cover image, name: cover, widget: image, required: false }
+      - { label: Project link, name: link, widget: string, required: false, hint: "Optional: live site or GitHub repo URL." }
+      - { label: Tags, name: tags, widget: list, required: false, hint: "Comma separated, e.g. python, docker" }
+      - label: Attachments
+        name: attachments
+        widget: list
+        required: false
+        summary: "{{fields.label}}"
+        hint: "PDFs, slides, images, zips… shown as downloads on the project page."
+        fields:
+          - { label: Name, name: label, widget: string }
+          - { label: File, name: file, widget: file }
+      - { label: Draft, name: draft, widget: boolean, default: false, hint: "Drafts are hidden on cloudhopper.ca but visible in deploy previews." }
+      - { label: Body, name: body, widget: markdown, hint: "Markdown. Paste any URL and it becomes a link." }
