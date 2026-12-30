@@ -42,6 +42,8 @@ What protects entvi:
 
 Changes made in live-interviewer do not reach the site until they are copied into `interviewer/`. When copying, keep the edits made for hosting: relative `api/` paths in `app.js` and `review.js`, `timeoutMs`, `isKnownQuestion` and `shorten` in `gemini.js`, the question check in `server.js`, the tests for these in `gemini.test.js`, `CONTACT` in `privacy.js`, the visitor messages in `i18n.js`, and the bot check (`bot-check.js` and where it is used).
 
+The build puts entvi's scripts and styles in a folder named after their contents, such as `/interviewer/v-17e89fae56/`. Cloudflare lets browsers keep these files for 4 hours, so a new folder name is what makes visitors get a change at once.
+
 Test it with `npm test`.
 
 ## Run locally
