@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title data-i18n="title">entvi: interview practice</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230b7a5b'/%3E%3Cpath d='M9 16.5h14a7 7 0 1 0-2.4 5.2' fill='none' stroke='%23fff' stroke-width='3.4' stroke-linecap='round'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+  <header class="nav">
+    <div>
+      <span class="brand" translate="no">entv<span>i</span></span>
+      <div id="language" class="language" role="group" data-i18n-label="language" aria-label="Language">
+        <button type="button" lang="en" data-language="en">English</button>
+        <button type="button" lang="fr" data-language="fr">Français</button>
+      </div>
+    </div>
+  </header>
+
+  <main id="setup" class="setup">
+    <div class="intro">
+      <h1 data-i18n="headline">Interview answers, reviewed by AI.</h1>
+      <p class="lead" data-i18n="lead">Common behavioral questions, one at a time. You get time to prepare each one, then you answer out loud.</p>
+    </div>
+    <div id="setup-camera"></div>
+    <form id="setup-form">
+      <div class="options">
+        <div>
+          <label for="count"><span data-i18n="questionCount">Number of questions</span> <output id="count-value" for="count"></output></label>
+          <input id="count" name="count" type="range" min="1" max="10" step="1" value="5">
+        </div>
+        <div>
+          <label for="answer"><span data-i18n="answerTime">Time to answer</span> <output id="answer-value" for="answer"></output></label>
+          <input id="answer" name="answer" type="range" min="2" max="5" step="1" value="3">
+        </div>
+        <fieldset>
+          <legend data-i18n="prepTime">Preparation time per question</legend>
+          <div class="choices">
+            <label><input type="radio" name="prep" value="1" checked><span data-minutes="1">1 minute</span></label>
+            <label><input type="radio" name="prep" value="2"><span data-minutes="2">2 minutes</span></label>
+            <label><input type="radio" name="prep" value="3"><span data-minutes="3">3 minutes</span></label>
+          </div>
+        </fieldset>
+      </div>
+      <div class="feedback">
+        <label class="switch">
+          <input id="feedback" type="checkbox" role="switch" disabled>
+          <span data-i18n="feedback">Get AI feedback on my answers</span>
+        </label>
+        <p class="hint"><span id="feedback-hint"></span> <a href="privacy.html" target="_blank" data-privacy data-i18n="privacy">Privacy</a></p>
+        <p id="mic-error" class="error" role="alert"></p>
+      </div>
+      <button id="start" class="primary" type="submit" data-i18n="start">Start interview</button>
+      <p id="total-time" class="hint"></p>
+    </form>
+    <section class="how" aria-labelledby="how-title">
+      <h2 id="how-title" data-i18n="how">How it works</h2>
+      <div class="steps">
+        <div><h3 data-i18n="step1">Prepare</h3><p data-i18n="step1Text"></p></div>
+        <div><h3 data-i18n="step2">Answer</h3><p data-i18n="step2Text"></p></div>
+        <div><h3 data-i18n="step3">Improve</h3><p data-i18n="step3Text"></p></div>
+      </div>
+    </section>
+  </main>
+
+  <main id="interview" class="interview" hidden>
+    <header>
+      <p id="progress"></p>
+      <p id="left"></p>
+      <button id="end" type="button" class="quiet" data-i18n="end">End interview</button>
+    </header>
+    <section class="stage" aria-labelledby="question">
+      <p id="phase" class="phase"></p>
+      <h1 id="question" tabindex="-1"></h1>
+      <p id="phase-time" class="clock digits" role="timer"></p>
+      <div class="bar"><div id="phase-bar"></div></div>
+      <button id="advance" type="button" class="primary"></button>
+      <p id="announce" class="sr-only" aria-live="polite"></p>
+    </section>
+    <div id="interview-camera">
+      <section id="camera" class="camera" aria-label="Your camera" data-i18n-label="camera">
+        <div class="frame">
+          <video id="video" autoplay muted playsinline hidden></video>
+          <p id="camera-off" data-i18n="cameraOff">Camera is off</p>
+        </div>
+        <label class="switch">
+          <input id="camera-toggle" type="checkbox" role="switch">
+          <span data-i18n="showCamera">Show my camera</span>
+        </label>
+        <p id="camera-error" class="error" role="alert"></p>
+        <p class="hint" data-i18n="cameraHint">Only you see this. Video is never recorded.</p>
+      </section>
+    </div>
+    <div class="notes">
+      <label for="notes" id="notes-label"></label>
+      <textarea id="notes" placeholder="Situation, task, action, result" data-i18n-placeholder="notesHint"></textarea>
+    </div>
+  </main>
+
+  <main id="review" class="review" hidden>
+    <h1 id="review-title" tabindex="-1" data-i18n="finished">Interview finished</h1>
+    <p id="review-summary" class="lead"></p>
+    <p id="review-progress" class="pending spinner" role="status" hidden></p>
+    <div id="overall" aria-live="polite"></div>
+    <ol id="review-list"></ol>
+    <div class="actions">
+      <button id="restart" type="button" class="primary" data-i18n="again">Practice again</button>
+      <button id="download" type="button" class="quiet" data-i18n="download">Download results</button>
+    </div>
+  </main>
+
+  <footer id="footer" class="footer"><p><span data-i18n="footer"></span> <a href="privacy.html" target="_blank" data-privacy data-i18n="privacy">Privacy</a></p></footer>
+</body>
+</html>
