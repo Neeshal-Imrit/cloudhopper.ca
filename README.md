@@ -6,6 +6,7 @@ The personal portfolio site for Neeshal Imrit, live at https://cloudhopper.ca. I
 - A recruiter-focused introduction and contact CTAs
 - Work, experience, education and skills sections
 - **Personal projects** and **Writing** (blog) sections, each entry with its own page, written in Markdown
+  - The Writing section is hidden for now. Set `SHOW_WRITING = true` in `scripts/build.mjs` to bring it back.
 - A content editor at `/admin/` ([Decap CMS](https://decapcms.org)) to write posts and projects in the browser
 
 ## Writing posts and projects

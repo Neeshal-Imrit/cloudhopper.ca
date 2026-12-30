@@ -20,6 +20,11 @@ import { Marked } from "marked";
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const out = path.join(root, "_site");
 const isProduction = process.env.CONTEXT === "production";
+
+// The Writing (blog) section is switched off for now. Set this to true to bring
+// back the home page section, the menu link and the /writing/ pages. Posts in
+// content/writing and the editor at /admin/ keep working while it is off.
+const SHOW_WRITING = false;
 const SITE_URL = "https://cloudhopper.ca";
 const HOME_LIMIT = 3;
 
@@ -139,7 +144,7 @@ function layout({ title, description, body, current, canonical }) {
       <nav aria-label="Main navigation">
         ${nav("/#work", "Work")}
         ${nav("/projects/", "Projects", "projects")}
-        ${nav("/writing/", "Writing", "writing")}
+        ${SHOW_WRITING ? nav("/writing/", "Writing", "writing") : ""}
         ${nav("/#about", "About")}
         <a class="nav-cta" href="mailto:neeshalimrit@outlook.com">Let's talk</a>
       </nav>
@@ -310,13 +315,14 @@ for (const page of ["index.html", "privacy.html"]) {
 
 const collections = {
   projects: await loadCollection("projects"),
-  writing: await loadCollection("writing"),
+  writing: SHOW_WRITING ? await loadCollection("writing") : [],
 };
 
 const home = await readFile(path.join(root, "index.html"), "utf8");
 await writeFile(path.join(out, "index.html"), renderHome(home, collections));
 
 for (const [name, items] of Object.entries(collections)) {
+  if (name === "writing" && !SHOW_WRITING) continue;
   await writePage(name, listPage(name, items));
   for (const item of items) await writePage(path.join(name, item.slug), entryPage(item));
 }
