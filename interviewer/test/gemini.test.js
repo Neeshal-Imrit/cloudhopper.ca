@@ -65,7 +65,12 @@ test('cuts off long comments but keeps normal ones', () => {
 });
 
 test('only sends the questions of the app to Gemini', async (t) => {
-  const fetch = t.mock.method(globalThis, 'fetch', async () => Response.json(reply(REVIEW)));
+  const blobs = 'https://blobs.test'; // Netlify's storage for the daily count, empty here.
+  process.env.NETLIFY_BLOBS_CONTEXT = Buffer.from(JSON.stringify({ siteID: 'site', token: 'token', edgeURL: blobs, uncachedEdgeURL: blobs })).toString('base64');
+  const fetch = t.mock.method(globalThis, 'fetch', async (url, { method }) => {
+    if (!String(url).startsWith(blobs)) return Response.json(reply(REVIEW));
+    return new Response(null, { status: method.toUpperCase() === 'GET' ? 404 : 200, headers: { etag: '"1"' } });
+  });
   const post = (question) => handler(new Request(`https://example.com/interviewer/api/review?${new URLSearchParams({ question, language: 'fr' })}`, {
     method: 'POST', headers: { 'Content-Type': 'audio/webm' }, body: 'sound',
   }));

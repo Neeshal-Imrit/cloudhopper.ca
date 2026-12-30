@@ -6,10 +6,19 @@ import { requestReview } from '../../interviewer/public/review.js';
 
 const REVIEW = { heard_speech: true, transcript: 'Hi', confidence: 4, content: 3, structure: 5, strength: 'Clear', suggestion: 'Slow down' };
 
+// Lets the daily count use Netlify Blobs, which mockServices answers as empty.
+process.env.NETLIFY_BLOBS_CONTEXT = Buffer.from(JSON.stringify({
+  siteID: 'site', token: 'token', edgeURL: 'https://blobs.test', uncachedEdgeURL: 'https://blobs.test',
+})).toString('base64');
+
 // Stands in for Cloudflare and Gemini, and lists which of them were called.
 function mockServices(t, success) {
   const calls = [];
   t.mock.method(globalThis, 'fetch', async (url, options) => {
+    if (String(url).startsWith('https://blobs.test')) {
+      const empty = options.method?.toUpperCase() === 'GET';
+      return new Response(null, { status: empty ? 404 : 200, headers: { etag: '"1"' } });
+    }
     if (String(url).includes('siteverify')) {
       calls.push(['cloudflare', JSON.parse(options.body)]);
       if (success instanceof Error) throw success;
