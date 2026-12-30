@@ -1,6 +1,5 @@
 import { QUESTIONS } from './questions.js';
 import { Camera } from './camera.js';
-import { captchaToken, loadCaptcha } from './captcha.js';
 import { TEXT } from './i18n.js';
 import { Recorder } from './recorder.js';
 import { averageScores, requestReview } from './review.js';
@@ -80,12 +79,12 @@ function showSettings() {
 $('setup-form').addEventListener('input', showSettings);
 
 // Feedback needs an API key on the server. Checked again when the student returns to the page.
-let captchaKey = null;
+let feedbackReason = null; // Why feedback is off: a key of `messages` in i18n.js.
 async function checkFeedback() {
   const status = await fetch('api/status').then((r) => r.json()).catch(() => ({}));
   const ready = Boolean(status.feedback);
-  captchaKey = status.captchaKey ?? captchaKey;
-  $('captcha-note').hidden = !captchaKey;
+  feedbackReason = status.reason ?? null;
+  showFeedbackHint();
   const box = $('feedback');
   if (ready === !box.disabled) return; // Keep the student's own choice.
   box.disabled = !ready;
@@ -94,7 +93,8 @@ async function checkFeedback() {
 }
 
 function showFeedbackHint() {
-  $('feedback-hint').textContent = $('feedback').disabled ? text.feedbackOff : text.feedbackOn;
+  $('feedback-hint').textContent = !$('feedback').disabled ? text.feedbackOn
+    : feedbackReason ? message(feedbackReason) : text.feedbackOff;
 }
 window.addEventListener('focus', checkFeedback);
 $('feedback').addEventListener('change', () => { $('mic-error').textContent = ''; });
@@ -113,7 +113,6 @@ $('setup-form').addEventListener('submit', async (event) => {
     } finally {
       $('start').disabled = false;
     }
-    if (captchaKey) loadCaptcha(captchaKey).catch(() => {}); // Tried again with the first answer.
   }
   const { count, prep, answer } = settings();
   session = new Session({
@@ -170,8 +169,7 @@ async function reviewRound(owner, round) {
     round.review = { status: 'waiting', busy: true };
     showRound(owner, round);
   };
-  const getToken = captchaKey && (() => captchaToken(captchaKey));
-  round.review = await requestReview(round, language, { onBusy, getToken });
+  round.review = await requestReview(round, language, { onBusy });
   showRound(owner, round);
 }
 

@@ -28,7 +28,7 @@ test('the privacy page has the same sections in both languages', () => {
 });
 
 test('visitors are not shown the name of the AI model', () => {
-  for (const file of ['index.html', 'privacy.html', 'app.js', 'captcha.js', 'review.js', 'i18n.js']) {
+  for (const file of ['index.html', 'privacy.html', 'app.js', 'review.js', 'i18n.js']) {
     assert.doesNotMatch(read(`../public/${file}`), /gemini/i, file);
   }
 });

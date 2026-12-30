@@ -1,6 +1,5 @@
 // Runs the entvi API on Netlify. interviewer/server.js does the same job on a local computer.
-import { captchaConfig, isHuman } from '../lib/captcha.mjs';
-import { returnReview, takeReview } from '../lib/daily-limit.mjs';
+import { limitReached, returnReview, takeReview } from '../lib/daily-limit.mjs';
 import { ReviewError, isReady, reviewAnswer } from '../../interviewer/gemini.js';
 import { QUESTIONS } from '../../interviewer/public/questions.js';
 
@@ -13,15 +12,15 @@ const KNOWN_QUESTIONS = new Set(QUESTIONS.flatMap((question) => Object.values(qu
 const json = (status, data) => Response.json(data, { status, headers: { 'Cache-Control': 'no-store' } });
 
 export default async (req) => {
-  const captcha = captchaConfig();
   const url = new URL(req.url);
   if (url.pathname.endsWith('/status')) {
     if (req.method !== 'GET') return json(405, { error: 'failed' });
-    // Without the bot check, feedback stays off so that nobody can use up the AI key.
-    return json(200, { feedback: Boolean(captcha) && await isReady(), captchaKey: captcha?.siteKey });
+    if (!await isReady()) return json(200, { feedback: false });
+    // If the count cannot be read, the check before each review still applies.
+    const full = await limitReached().catch((err) => console.error(err));
+    return json(200, full ? { feedback: false, reason: 'daily_limit' } : { feedback: true });
   }
   if (req.method !== 'POST') return json(405, { error: 'failed' });
-  if (!captcha) return json(503, { error: 'no_key' });
 
   // Requiring an audio type also stops other websites from posting here unnoticed.
   const mimeType = req.headers.get('content-type');
@@ -31,8 +30,6 @@ export default async (req) => {
   if (!KNOWN_QUESTIONS.has(question)) return json(400, { error: 'failed' });
   const audio = Buffer.from(await req.arrayBuffer());
   if (!audio.length || audio.length > MAX_AUDIO_BYTES) return json(400, { error: 'failed' });
-
-  if (!await isHuman(req.headers.get('x-captcha-token'), captcha)) return json(403, { error: 'not_human' });
 
   try {
     if (!await takeReview()) return json(429, { error: 'daily_limit' });

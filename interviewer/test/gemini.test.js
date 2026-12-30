@@ -87,16 +87,3 @@ test('retries when Gemini is busy, but not for other errors', async (t) => {
   replies.push(['busy', 502], ['busy', 502]);
   assert.deepEqual(await requestReview(round, 'en', { delays: [0] }), { status: 'failed', message: 'busy' });
 });
-
-test('sends a new bot-check token with every try, and explains a blocked check', async (t) => {
-  const round = { question: 'Why?', recording: new Blob(['sound'], { type: 'audio/webm' }), answerMs: 9000 };
-  let n = 0;
-  const getToken = async () => `token-${++n}`;
-  const fetch = t.mock.method(globalThis, 'fetch', async () => Response.json({ error: 'busy' }, { status: 502 }));
-  await requestReview(round, 'en', { delays: [0], getToken });
-  assert.deepEqual(fetch.mock.calls.map((call) => call.arguments[1].headers['X-Captcha-Token']), ['token-1', 'token-2']);
-
-  const blocked = await requestReview(round, 'en', { getToken: async () => { throw new Error('blocked'); } });
-  assert.deepEqual(blocked, { status: 'failed', message: 'captcha_blocked' });
-  assert.equal(fetch.mock.callCount(), 2);
-});
