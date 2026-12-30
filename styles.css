@@ -198,26 +198,11 @@ nav a:hover { opacity: 1; text-decoration: none; }
   padding: 40px;
 }
 .work-card:hover { transform: translateY(-4px); box-shadow: var(--shadow-hover); }
-.work-card.featured { grid-column: 1 / -1; }
 .org-row { display: flex; align-items: center; gap: 10px; margin-bottom: 18px; font-size: 15px; font-weight: 600; color: var(--ink); }
 .org-emblem { height: 32px; width: auto; }
 .card-tag { font-size: 14px; font-weight: 600; color: var(--accent); margin-bottom: 10px; }
 .work-card h3 { font-size: 32px; margin-bottom: 14px; }
 .work-card > p:not(.card-tag) { color: var(--muted); max-width: 620px; }
-.card-visual {
-  margin: 32px 0 28px;
-  border-radius: var(--radius-md);
-  min-height: 150px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 16px;
-  font-size: 15px;
-  color: var(--muted);
-}
-.visual-cloud { background: linear-gradient(135deg, #e8f1ff, #f1ecff); min-height: 180px; }
-.visual-cloud .glyph { font-size: 56px; font-weight: 700; color: var(--accent); letter-spacing: -0.04em; }
-.visual-cloud .pill { background: #fff; padding: 8px 16px; border-radius: 980px; font-weight: 600; color: #7b5cff; box-shadow: var(--shadow); }
 .card-link {
   margin-top: auto;
   padding-top: 24px !important;
