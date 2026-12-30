@@ -2,7 +2,7 @@ import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { extname, join, normalize, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { ReviewError, isReady, reviewAnswer } from './gemini.js';
+import { ReviewError, isKnownQuestion, isReady, reviewAnswer } from './gemini.js';
 
 const PUBLIC_DIR = fileURLToPath(new URL('./public', import.meta.url));
 const PORT = Number(process.env.PORT) || 3000;
@@ -43,8 +43,8 @@ async function handleReview(req, res, url) {
   // Requiring an audio type also stops other websites from posting here unnoticed.
   const mimeType = req.headers['content-type'];
   if (!AUDIO_TYPES.includes(mimeType)) return sendJson(res, 415, { error: 'failed' });
-  const question = url.searchParams.get('question')?.trim();
-  if (!question || question.length > 500) return sendJson(res, 400, { error: 'failed' });
+  const question = url.searchParams.get('question');
+  if (!isKnownQuestion(question)) return sendJson(res, 400, { error: 'failed' });
   const audio = await readBody(req, MAX_AUDIO_BYTES);
   if (!audio?.length) return sendJson(res, 400, { error: 'failed' });
 

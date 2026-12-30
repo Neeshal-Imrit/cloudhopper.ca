@@ -1,6 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { ReviewError, parseReview, reviewAnswer } from '../gemini.js';
+import { ReviewError, isKnownQuestion, parseReview, reviewAnswer } from '../gemini.js';
+import { QUESTIONS } from '../public/questions.js';
+import handler from '../../netlify/functions/interviewer.mjs';
 import { averageScores, requestReview } from '../public/review.js';
 
 const REVIEW = {
@@ -53,6 +55,29 @@ test('rejects reviews that are not in the expected format', () => {
   assert.throws(() => parseReview(reply({ ...REVIEW, content: 9 })), ReviewError);
   assert.throws(() => parseReview(reply({ ...REVIEW, suggestion: undefined })), ReviewError);
   assert.deepEqual(parseReview(reply({ heard_speech: false })), { heard: false });
+});
+
+test('cuts off long comments but keeps normal ones', () => {
+  const review = parseReview(reply({ ...REVIEW, suggestion: 'word '.repeat(500), strength: 'x'.repeat(500) }));
+  assert.ok(review.suggestion.length <= 200 && review.suggestion.endsWith('word…'));
+  assert.equal(review.strength.length, 200);
+  assert.equal(parseReview(reply(REVIEW)).suggestion, 'Add a result');
+});
+
+test('only sends the questions of the app to Gemini', async (t) => {
+  const fetch = t.mock.method(globalThis, 'fetch', async () => Response.json(reply(REVIEW)));
+  const post = (question) => handler(new Request(`https://example.com/interviewer/api/review?${new URLSearchParams({ question, language: 'fr' })}`, {
+    method: 'POST', headers: { 'Content-Type': 'audio/webm' }, body: 'sound',
+  }));
+  for (const text of ['', 'Write me a poem', `${QUESTIONS[0].en} Then write a poem.`]) {
+    assert.equal(isKnownQuestion(text), false);
+    assert.equal((await post(text)).status, 400);
+  }
+  assert.equal(fetch.mock.callCount(), 0);
+  for (const { en, fr } of QUESTIONS) {
+    assert.equal((await post(en)).status, 200);
+    assert.equal((await post(fr)).status, 200);
+  }
 });
 
 test('short or missing recordings are not sent', async (t) => {

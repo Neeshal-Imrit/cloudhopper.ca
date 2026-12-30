@@ -2,10 +2,12 @@
 // To use another AI, write a file with the same two exports and import it in server.js.
 import { readFile } from 'node:fs/promises';
 import { parseEnv } from 'node:util';
+import { QUESTIONS } from './public/questions.js';
 
 const ENDPOINT = 'https://generativelanguage.googleapis.com/v1beta/interactions';
 const DEFAULT_MODEL = 'gemini-3.5-flash-lite';
 const TIMEOUT_MS = 180_000; // Busy periods can take over a minute per answer.
+const MAX_COMMENT_CHARS = 200; // Gemini is asked for 15 words, but nothing makes it comply.
 const ENV_FILE = new URL('./.env', import.meta.url);
 
 const INSTRUCTIONS = `You coach students who are practicing behavioral job interviews.
@@ -49,6 +51,17 @@ async function config() {
   const file = parseEnv(await readFile(ENV_FILE, 'utf8').catch(() => ''));
   const get = (name) => (process.env[name] || file[name] || '').trim();
   return { key: get('GEMINI_API_KEY'), model: get('GEMINI_MODEL') || DEFAULT_MODEL };
+}
+
+// Only entvi's own questions reach Gemini, so nobody can use the key to send their own text.
+const KNOWN_QUESTIONS = new Set(QUESTIONS.flatMap(({ en, fr }) => [en, fr]));
+export const isKnownQuestion = (question) => KNOWN_QUESTIONS.has(question);
+
+// Cuts at a word where it can, and marks the cut with an ellipsis.
+function shorten(comment) {
+  const trimmed = comment.trim();
+  if (trimmed.length <= MAX_COMMENT_CHARS) return trimmed;
+  return `${trimmed.slice(0, MAX_COMMENT_CHARS - 1).replace(/\s+\S*$/, '')}…`;
 }
 
 export async function isReady() {
@@ -122,5 +135,5 @@ export function parseReview(body) {
     throw new ReviewError('unreadable');
   }
   const { confidence, content, structure, transcript, strength, suggestion } = data;
-  return { heard: true, confidence, content, structure, transcript, strength, suggestion };
+  return { heard: true, confidence, content, structure, transcript, strength: shorten(strength), suggestion: shorten(suggestion) };
 }
