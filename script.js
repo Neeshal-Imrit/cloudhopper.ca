@@ -1,16 +1,4 @@
 document.addEventListener("DOMContentLoaded", () => {
-  const toast = document.querySelector(".toast");
-  let toastTimer;
-
-  document.querySelectorAll("[data-toast]").forEach((button) => {
-    button.addEventListener("click", () => {
-      toast.textContent = button.dataset.toast;
-      toast.classList.add("show");
-      clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => toast.classList.remove("show"), 3200);
-    });
-  });
-
   // Gentle fade-in as sections scroll into view.
   const revealItems = document.querySelectorAll(".reveal");
   const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
