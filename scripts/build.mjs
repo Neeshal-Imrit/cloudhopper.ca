@@ -282,10 +282,20 @@ function renderHome(html, collections) {
 
 // ---------- build ----------
 
+// Browsers keep styles.css and script.js for hours. An address that changes with their contents
+// makes sure a new page never runs with old styles or scripts.
+const versions = {};
+for (const file of ["styles.css", "script.js"]) {
+  const contents = await readFile(path.join(root, file));
+  versions[file] = createHash("sha256").update(contents).digest("hex").slice(0, 10);
+}
+const withVersions = (html) =>
+  html.replace(/(href|src)="(\/?)(styles\.css|script\.js)"/g, (_, attr, slash, file) => `${attr}="${slash}${file}?v=${versions[file]}"`);
+
 async function writePage(relPath, html) {
   const file = path.join(out, relPath, "index.html");
   await mkdir(path.dirname(file), { recursive: true });
-  await writeFile(file, html);
+  await writeFile(file, withVersions(html));
 }
 
 await rm(out, { recursive: true, force: true });
@@ -319,7 +329,7 @@ const collections = {
 };
 
 const home = await readFile(path.join(root, "index.html"), "utf8");
-await writeFile(path.join(out, "index.html"), renderHome(home, collections));
+await writeFile(path.join(out, "index.html"), withVersions(renderHome(home, collections)));
 
 for (const [name, items] of Object.entries(collections)) {
   if (!SHOW[name]) continue;
