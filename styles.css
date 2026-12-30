@@ -240,7 +240,38 @@ nav a:hover { opacity: 1; text-decoration: none; }
 .timeline li { margin-bottom: 8px; }
 .timeline li::marker { color: var(--faint); }
 
-.timeline-earlier { max-width: 900px; margin: 28px auto 0; text-align: center; font-size: 15px; color: var(--muted); }
+/* Career path under the timeline */
+.path { max-width: 900px; margin: 72px auto 0; text-align: center; }
+.path h3 { font-size: 28px; }
+.path-steps { display: grid; grid-template-columns: repeat(3, 1fr); margin: 36px 0 0; padding: 0; list-style: none; }
+.path-steps li { position: relative; padding: 36px 16px 0; color: var(--muted); font-size: 15px; }
+.path-steps li::before {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  top: 0;
+  left: calc(50% - 8px);
+  box-sizing: border-box;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--surface);
+  border: 4px solid var(--accent);
+}
+.path-steps .path-now::before { background: var(--accent); }
+.path-steps li:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  top: 7px;
+  left: 50%;
+  width: 100%;
+  height: 2px;
+  background: var(--accent);
+  opacity: 0.3;
+}
+.path-steps span { display: block; }
+.path-steps .path-years { font-size: 14px; font-weight: 600; color: var(--accent); }
+.path-steps strong { display: block; margin: 4px 0; font-size: 19px; font-weight: 600; letter-spacing: -0.02em; color: var(--ink); }
 
 .tags { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
 .tags span {
@@ -423,6 +454,12 @@ nav a[aria-current="page"] { opacity: 1; font-weight: 600; }
   .work-card { padding: 28px; }
   .work-card h3 { font-size: 26px; }
   .entry-grid { grid-template-columns: 1fr; }
+  .path { margin-top: 56px; }
+  .path-steps { grid-template-columns: 1fr; max-width: 300px; margin: 28px auto 0; text-align: left; }
+  .path-steps li { padding: 0 0 28px 36px; }
+  .path-steps li:last-child { padding-bottom: 0; }
+  .path-steps li::before { top: 3px; left: 0; }
+  .path-steps li:not(:last-child)::after { top: 11px; left: 7px; width: 2px; height: 100%; }
   .page-top { padding-top: 48px; }
   .prose { font-size: 18px; }
   .contact-section { padding: 96px 0; }
