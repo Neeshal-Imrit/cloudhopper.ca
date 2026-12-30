@@ -79,8 +79,12 @@ function showSettings() {
 $('setup-form').addEventListener('input', showSettings);
 
 // Feedback needs an API key on the server. Checked again when the student returns to the page.
+let feedbackReason = null; // Why feedback is off: a key of `messages` in i18n.js.
 async function checkFeedback() {
-  const ready = await fetch('api/status').then((r) => r.json()).then((s) => s.feedback).catch(() => false);
+  const status = await fetch('api/status').then((r) => r.json()).catch(() => ({}));
+  const ready = Boolean(status.feedback);
+  feedbackReason = status.reason ?? null;
+  showFeedbackHint();
   const box = $('feedback');
   if (ready === !box.disabled) return; // Keep the student's own choice.
   box.disabled = !ready;
@@ -89,7 +93,8 @@ async function checkFeedback() {
 }
 
 function showFeedbackHint() {
-  $('feedback-hint').textContent = $('feedback').disabled ? text.feedbackOff : text.feedbackOn;
+  $('feedback-hint').textContent = !$('feedback').disabled ? text.feedbackOn
+    : feedbackReason ? message(feedbackReason) : text.feedbackOff;
 }
 window.addEventListener('focus', checkFeedback);
 $('feedback').addEventListener('change', () => { $('mic-error').textContent = ''; });
