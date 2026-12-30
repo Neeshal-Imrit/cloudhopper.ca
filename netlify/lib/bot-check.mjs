@@ -1,12 +1,12 @@
 // Checks with Cloudflare Turnstile that a review was asked for by a person.
 const VERIFY_URL = 'https://challenges.cloudflare.com/turnstile/v0/siteverify';
+const SITE_KEY = '0x4AAAAAAHJ6okvYuzFoMsbo'; // Public: every visitor's browser gets it.
 const TIMEOUT_MS = 5_000;
 
-// The check is on only when both keys are set, so feedback keeps working until then.
+// The check is on only when the secret key is set, so feedback keeps working until then.
 export function botCheckConfig() {
-  const siteKey = process.env.TURNSTILE_SITE_KEY?.trim();
   const secret = process.env.TURNSTILE_SECRET_KEY?.trim();
-  return siteKey && secret ? { siteKey, secret } : null;
+  return secret ? { siteKey: SITE_KEY, secret } : null;
 }
 
 export async function isPerson(token, secret) {

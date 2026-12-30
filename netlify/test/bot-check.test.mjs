@@ -28,13 +28,12 @@ const status = async () => (await api(new Request('https://cloudhopper.ca/interv
 test.beforeEach((t) => {
   t.mock.method(console, 'error', () => {});
   process.env.GEMINI_API_KEY = 'key';
-  process.env.TURNSTILE_SITE_KEY = 'site';
   process.env.TURNSTILE_SECRET_KEY = 'secret';
 });
 
 test('a passed bot check lets the review through', async (t) => {
   const calls = mockServices(t, true);
-  assert.deepEqual(await status(), { feedback: true, botCheckKey: 'site' });
+  assert.deepEqual(await status(), { feedback: true, botCheckKey: '0x4AAAAAAHJ6okvYuzFoMsbo' });
   assert.equal((await post('token')).status, 200);
   assert.deepEqual(calls, [['cloudflare', { secret: 'secret', response: 'token' }], ['gemini']]);
 });
@@ -50,17 +49,12 @@ test('a missing, refused or unverifiable token never reaches the AI', async (t) 
   }
 });
 
-test('the check is off unless both keys are set', async (t) => {
-  for (const name of ['TURNSTILE_SITE_KEY', 'TURNSTILE_SECRET_KEY']) {
-    const value = process.env[name];
-    delete process.env[name];
-    const calls = mockServices(t, false);
-    assert.deepEqual(await status(), { feedback: true });
-    assert.equal((await post()).status, 200);
-    assert.deepEqual(calls, [['gemini']]);
-    t.mock.restoreAll();
-    process.env[name] = value;
-  }
+test('the check is off until the secret key is set', async (t) => {
+  delete process.env.TURNSTILE_SECRET_KEY;
+  const calls = mockServices(t, false);
+  assert.deepEqual(await status(), { feedback: true });
+  assert.equal((await post()).status, 200);
+  assert.deepEqual(calls, [['gemini']]);
 });
 
 test('the page gets a new token for every try, and explains a blocked check', async (t) => {
