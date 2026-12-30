@@ -1,6 +1,6 @@
 // Sends one recorded answer for review and describes the outcome.
 const MIN_ANSWER_MS = 3000;
-const RETRY_DELAYS_MS = [2_000, 5_000, 10_000, 20_000, 40_000]; // Gemini is often busy for a short while.
+const RETRY_DELAYS_MS = [2_000, 5_000, 10_000, 20_000, 40_000]; // The AI is often busy for a short while.
 
 const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
