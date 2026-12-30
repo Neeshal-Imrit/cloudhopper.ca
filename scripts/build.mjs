@@ -4,6 +4,8 @@
 // - Turns every Markdown file in content/writing and content/projects into its own page.
 // - Fills the "Personal projects" and "Writing" sections on the home page with the latest entries.
 //
+// - Copies the entvi interview app (interviewer/public) to /interviewer/.
+//
 // Drafts (draft: true) are only included outside production, so they show up in
 // Netlify deploy previews and locally but never on cloudhopper.ca.
 
@@ -285,6 +287,14 @@ await mkdir(out, { recursive: true });
 
 for (const entry of ["styles.css", "script.js", "assets", "admin"]) {
   await cp(path.join(root, entry), path.join(out, entry), { recursive: true });
+}
+
+// The app uses relative links. A <base> keeps them working at /interviewer without a trailing slash.
+const app = path.join(out, "interviewer");
+await cp(path.join(root, "interviewer", "public"), app, { recursive: true });
+for (const page of ["index.html", "privacy.html"]) {
+  const html = await readFile(path.join(app, page), "utf8");
+  await writeFile(path.join(app, page), html.replace("<head>", '<head>\n  <base href="/interviewer/">'));
 }
 
 const collections = {

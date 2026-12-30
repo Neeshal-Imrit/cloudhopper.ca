@@ -27,6 +27,14 @@ The editor signs in with GitHub through Netlify:
 
 Only GitHub accounts with write access to this repository can publish.
 
+## entvi at /interviewer
+
+[entvi](https://github.com/Neeshal-Imrit/live-interviewer), the interview practice app, is copied into `interviewer/`. The build publishes `interviewer/public` at https://cloudhopper.ca/interviewer, and `netlify/functions/interviewer.mjs` answers its two API calls.
+
+AI feedback stays off until `GEMINI_API_KEY` is set in Netlify (**Project configuration → Environment variables**, marked as secret) and the site is redeployed. Never commit the key. Before turning it on, enable billing for the key and read the age rule in the [Gemini API terms](https://ai.google.dev/gemini-api/terms).
+
+Test it with `npm test --prefix interviewer`.
+
 ## Run locally
 
 ```bash
