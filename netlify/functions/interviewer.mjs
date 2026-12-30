@@ -1,5 +1,5 @@
 // Runs the entvi API on Netlify. interviewer/server.js does the same job on a local computer.
-import { ReviewError, isReady, reviewAnswer } from '../../interviewer/gemini.js';
+import { ReviewError, isKnownQuestion, isReady, reviewAnswer } from '../../interviewer/gemini.js';
 
 const MAX_AUDIO_BYTES = 4.4 * 1024 * 1024; // Netlify accepts about 4.5 MB. A 5-minute answer is about 1.2 MB.
 const AUDIO_TYPES = ['audio/webm', 'audio/m4a'];
@@ -17,8 +17,8 @@ export default async (req) => {
   // Requiring an audio type also stops other websites from posting here unnoticed.
   const mimeType = req.headers.get('content-type');
   if (!AUDIO_TYPES.includes(mimeType)) return json(415, { error: 'failed' });
-  const question = url.searchParams.get('question')?.trim();
-  if (!question || question.length > 500) return json(400, { error: 'failed' });
+  const question = url.searchParams.get('question');
+  if (!isKnownQuestion(question)) return json(400, { error: 'failed' });
   const audio = Buffer.from(await req.arrayBuffer());
   if (!audio.length || audio.length > MAX_AUDIO_BYTES) return json(400, { error: 'failed' });
 
