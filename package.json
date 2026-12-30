@@ -9,6 +9,7 @@
     "cms": "npx --yes decap-server"
   },
   "dependencies": {
+    "@netlify/blobs": "^11.1.15",
     "gray-matter": "^4.0.3",
     "marked": "^18.0.0"
   },
