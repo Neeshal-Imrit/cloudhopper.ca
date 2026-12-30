@@ -24,7 +24,7 @@ const isProduction = process.env.CONTEXT === "production";
 // Sections switched off for now. Set one to true to bring back its home page
 // section, its menu link and its pages. Entries in content/ and the editor at
 // /admin/ keep working while a section is off.
-const SHOW = { writing: false, projects: true };
+const SHOW = { writing: false, projects: false };
 const SITE_URL = "https://cloudhopper.ca";
 const HOME_LIMIT = 3;
 
