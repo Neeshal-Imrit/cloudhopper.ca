@@ -20,7 +20,6 @@ local_backend: true
 
 site_url: https://cloudhopper.ca
 display_url: https://cloudhopper.ca
-logo_url: /assets/images/neeshal.jpg
 
 # Images and attachments you upload are stored here.
 media_folder: assets/uploads

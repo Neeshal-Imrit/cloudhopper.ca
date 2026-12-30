@@ -116,15 +116,6 @@ nav a:hover { opacity: 1; text-decoration: none; }
 /* Hero */
 .hero { padding: 96px 0 72px; text-align: center; }
 .hero-copy { max-width: 860px; }
-.avatar {
-  display: block;
-  width: 160px;
-  height: 160px;
-  margin: 0 auto 32px;
-  border-radius: 50%;
-  object-fit: cover;
-  box-shadow: 0 0 0 6px #fff, var(--shadow);
-}
 .hero .eyebrow { display: inline-block; }
 .status-dot {
   display: inline-block;
@@ -200,7 +191,6 @@ nav a:hover { opacity: 1; text-decoration: none; }
 .work-card:hover { transform: translateY(-4px); box-shadow: var(--shadow-hover); }
 .org-row { display: flex; align-items: center; gap: 10px; margin-bottom: 18px; font-size: 15px; font-weight: 600; color: var(--ink); }
 .org-emblem { height: 32px; width: auto; }
-.org-logo { display: block; height: 32px; width: auto; }
 .card-tag { font-size: 14px; font-weight: 600; color: var(--accent); margin-bottom: 10px; }
 .work-card h3 { font-size: 32px; margin-bottom: 14px; }
 .work-card > p:not(.card-tag) { color: var(--muted); max-width: 620px; }
