@@ -21,10 +21,10 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const out = path.join(root, "_site");
 const isProduction = process.env.CONTEXT === "production";
 
-// The Writing (blog) section is switched off for now. Set this to true to bring
-// back the home page section, the menu link and the /writing/ pages. Posts in
-// content/writing and the editor at /admin/ keep working while it is off.
-const SHOW_WRITING = false;
+// Sections switched off for now. Set one to true to bring back its home page
+// section, its menu link and its pages. Entries in content/ and the editor at
+// /admin/ keep working while a section is off.
+const SHOW = { writing: false, projects: false };
 const SITE_URL = "https://cloudhopper.ca";
 const HOME_LIMIT = 3;
 
@@ -143,8 +143,8 @@ function layout({ title, description, body, current, canonical }) {
       <a class="brand" href="/">Neeshal Imrit</a>
       <nav aria-label="Main navigation">
         ${nav("/#work", "Work")}
-        ${nav("/projects/", "Projects", "projects")}
-        ${SHOW_WRITING ? nav("/writing/", "Writing", "writing") : ""}
+        ${SHOW.projects ? nav("/projects/", "Projects", "projects") : ""}
+        ${SHOW.writing ? nav("/writing/", "Writing", "writing") : ""}
         ${nav("/#about", "About")}
         <a class="nav-cta" href="mailto:neeshalimrit@outlook.com">Let's talk</a>
       </nav>
@@ -314,15 +314,15 @@ for (const page of ["index.html", "privacy.html"]) {
 }
 
 const collections = {
-  projects: await loadCollection("projects"),
-  writing: SHOW_WRITING ? await loadCollection("writing") : [],
+  projects: SHOW.projects ? await loadCollection("projects") : [],
+  writing: SHOW.writing ? await loadCollection("writing") : [],
 };
 
 const home = await readFile(path.join(root, "index.html"), "utf8");
 await writeFile(path.join(out, "index.html"), renderHome(home, collections));
 
 for (const [name, items] of Object.entries(collections)) {
-  if (name === "writing" && !SHOW_WRITING) continue;
+  if (!SHOW[name]) continue;
   await writePage(name, listPage(name, items));
   for (const item of items) await writePage(path.join(name, item.slug), entryPage(item));
 }
