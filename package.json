@@ -4,6 +4,7 @@
   "type": "module",
   "scripts": {
     "build": "node scripts/build.mjs",
+    "test": "node --test interviewer/test/*.test.js netlify/test/*.test.mjs",
     "serve": "npm run build && npx --yes serve _site",
     "cms": "npx --yes decap-server"
   },

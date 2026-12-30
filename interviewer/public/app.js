@@ -1,4 +1,5 @@
 import { QUESTIONS } from './questions.js';
+import { botCheckToken, loadBotCheck } from './bot-check.js';
 import { Camera } from './camera.js';
 import { TEXT } from './i18n.js';
 import { Recorder } from './recorder.js';
@@ -79,11 +80,13 @@ function showSettings() {
 $('setup-form').addEventListener('input', showSettings);
 
 // Feedback needs an API key on the server. Checked again when the student returns to the page.
+let botCheckKey = null; // Set only where the server uses a bot check.
 let feedbackReason = null; // Why feedback is off: a key of `messages` in i18n.js.
 async function checkFeedback() {
   const status = await fetch('api/status').then((r) => r.json()).catch(() => ({}));
   const ready = Boolean(status.feedback);
   feedbackReason = status.reason ?? null;
+  botCheckKey = status.botCheckKey ?? botCheckKey;
   showFeedbackHint();
   const box = $('feedback');
   if (ready === !box.disabled) return; // Keep the student's own choice.
@@ -114,6 +117,7 @@ $('setup-form').addEventListener('submit', async (event) => {
       $('start').disabled = false;
     }
   }
+  if (feedback && botCheckKey) loadBotCheck().catch(() => {}); // Tried again with the first answer.
   const { count, prep, answer } = settings();
   session = new Session({
     questions: shuffle(QUESTIONS).slice(0, count).map((question) => question[language]),
@@ -169,7 +173,8 @@ async function reviewRound(owner, round) {
     round.review = { status: 'waiting', busy: true };
     showRound(owner, round);
   };
-  round.review = await requestReview(round, language, { onBusy });
+  const getToken = botCheckKey && (() => botCheckToken(botCheckKey, language));
+  round.review = await requestReview(round, language, { onBusy, getToken });
   showRound(owner, round);
 }
 

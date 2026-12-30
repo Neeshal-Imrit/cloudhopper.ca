@@ -33,9 +33,11 @@ Only GitHub accounts with write access to this repository can publish.
 
 AI feedback stays off until `GEMINI_API_KEY` is set in Netlify (**Project configuration → Environment variables**, marked as secret) and the site is redeployed. Never commit the key. Before turning it on, enable billing for the key and read the age rule in the [Gemini API terms](https://ai.google.dev/gemini-api/terms).
 
-Changes made in live-interviewer do not reach the site until they are copied into `interviewer/`. When copying, keep the edits made for hosting: relative `api/` paths in `app.js` and `review.js`, `timeoutMs`, `isKnownQuestion` and `shorten` in `gemini.js`, the question check in `server.js`, the tests for these in `gemini.test.js`, `CONTACT` in `privacy.js`, and the visitor messages in `i18n.js`.
+Reviews also need a Cloudflare Turnstile bot check when `TURNSTILE_SECRET_KEY` is set in Netlify, marked as secret. Without it, the check is off. Redeploy after changing it. The public site key is `SITE_KEY` in `netlify/lib/bot-check.mjs`, and must belong to the same Turnstile widget.
 
-Test it with `npm test --prefix interviewer`.
+Changes made in live-interviewer do not reach the site until they are copied into `interviewer/`. When copying, keep the edits made for hosting: relative `api/` paths in `app.js` and `review.js`, `timeoutMs`, `isKnownQuestion` and `shorten` in `gemini.js`, the question check in `server.js`, the tests for these in `gemini.test.js`, `CONTACT` in `privacy.js`, the visitor messages in `i18n.js`, and the bot check (`bot-check.js` and where it is used).
+
+Test it with `npm test`.
 
 ## Run locally
 
