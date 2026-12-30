@@ -232,6 +232,7 @@ nav a:hover { opacity: 1; text-decoration: none; }
 .timeline { display: grid; gap: 16px; max-width: 900px; margin: 0 auto; }
 .timeline-item { display: grid; grid-template-columns: 180px 1fr; gap: 32px; padding: 36px 40px; }
 .timeline-date { font-size: 14px; font-weight: 600; color: var(--faint); padding-top: 6px; }
+.timeline-logo { display: block; height: 24px; width: auto; margin-top: 14px; }
 .timeline-heading { margin-bottom: 14px; }
 .timeline-heading h3 { font-size: 24px; letter-spacing: -0.02em; }
 .timeline-heading h3 span { font-weight: 400; color: var(--faint); }
@@ -409,6 +410,7 @@ nav a[aria-current="page"] { opacity: 1; font-weight: 600; }
   .about-grid { gap: 48px; }
   .timeline-item { grid-template-columns: 1fr; gap: 8px; padding: 28px; }
   .timeline-date { padding-top: 0; }
+  .timeline-logo { margin: 10px 0 6px; }
 }
 
 @media (max-width: 700px) {
