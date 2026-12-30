@@ -4,10 +4,12 @@
   "type": "module",
   "scripts": {
     "build": "node scripts/build.mjs",
+    "test": "node --test netlify/test/*.test.mjs interviewer/test/*.test.js",
     "serve": "npm run build && npx --yes serve _site",
     "cms": "npx --yes decap-server"
   },
   "dependencies": {
+    "@netlify/blobs": "^11.1.15",
     "gray-matter": "^4.0.3",
     "marked": "^18.0.0"
   },

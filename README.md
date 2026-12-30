@@ -31,11 +31,25 @@ Only GitHub accounts with write access to this repository can publish.
 
 [entvi](https://github.com/Neeshal-Imrit/live-interviewer), the interview practice app, is copied into `interviewer/`. The build publishes `interviewer/public` at https://cloudhopper.ca/interviewer, and `netlify/functions/interviewer.mjs` answers its two API calls.
 
-AI feedback stays off until `GEMINI_API_KEY` is set in Netlify (**Project configuration → Environment variables**, marked as secret) and the site is redeployed. Never commit the key. Before turning it on, enable billing for the key and read the age rule in the [Gemini API terms](https://ai.google.dev/gemini-api/terms).
+AI feedback stays off until these are set in Netlify (**Project configuration → Environment variables**) and the site is redeployed. Never commit the two keys marked secret.
+
+| Variable | Value |
+|---|---|
+| `GEMINI_API_KEY` | Secret. Enable billing for it and read the age rule in the [Gemini API terms](https://ai.google.dev/gemini-api/terms) first. |
+| `RECAPTCHA_SITE_KEY` | The ID of a score-based website key for `cloudhopper.ca`, from [Google Cloud Fraud Defense](https://console.cloud.google.com/security/recaptcha). |
+| `RECAPTCHA_PROJECT_ID` | The Google Cloud project that holds the site key. |
+| `RECAPTCHA_API_KEY` | Secret. A Google Cloud API key restricted to the reCAPTCHA Enterprise API. |
+
+What protects entvi:
+
+- **Bots:** every review needs a new reCAPTCHA token, checked in `netlify/lib/captcha.mjs`.
+- **Overuse:** 30 requests a minute per IP address (`rateLimit` in `netlify/functions/interviewer.mjs`), and 200 reviews a day for the whole site (`DAILY_REVIEWS` in `netlify/lib/daily-limit.mjs`).
+- **Other uses of the AI:** only entvi's own questions are accepted.
+- **Country:** `netlify/edge-functions/entvi-region.js` lets in only Canada and the United States. It needs **IP geolocation** to stay on in Cloudflare (**Network**).
 
 Changes made in live-interviewer do not reach the site until they are copied into `interviewer/`. When copying, keep the edits made for hosting: relative `api/` paths in `app.js` and `review.js`, `timeoutMs` in `gemini.js`, `CONTACT` in `privacy.js`, and the visitor messages in `i18n.js`.
 
-Test it with `npm test --prefix interviewer`.
+Test it with `npm test`.
 
 ## Run locally
 

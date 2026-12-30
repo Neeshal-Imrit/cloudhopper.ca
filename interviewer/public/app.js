@@ -1,5 +1,6 @@
 import { QUESTIONS } from './questions.js';
 import { Camera } from './camera.js';
+import { captchaToken, loadCaptcha } from './captcha.js';
 import { TEXT } from './i18n.js';
 import { Recorder } from './recorder.js';
 import { averageScores, requestReview } from './review.js';
@@ -79,8 +80,12 @@ function showSettings() {
 $('setup-form').addEventListener('input', showSettings);
 
 // Feedback needs an API key on the server. Checked again when the student returns to the page.
+let captchaKey = null;
 async function checkFeedback() {
-  const ready = await fetch('api/status').then((r) => r.json()).then((s) => s.feedback).catch(() => false);
+  const status = await fetch('api/status').then((r) => r.json()).catch(() => ({}));
+  const ready = Boolean(status.feedback);
+  captchaKey = status.captchaKey ?? captchaKey;
+  $('captcha-note').hidden = !captchaKey;
   const box = $('feedback');
   if (ready === !box.disabled) return; // Keep the student's own choice.
   box.disabled = !ready;
@@ -108,6 +113,7 @@ $('setup-form').addEventListener('submit', async (event) => {
     } finally {
       $('start').disabled = false;
     }
+    if (captchaKey) loadCaptcha(captchaKey).catch(() => {}); // Tried again with the first answer.
   }
   const { count, prep, answer } = settings();
   session = new Session({
@@ -164,7 +170,8 @@ async function reviewRound(owner, round) {
     round.review = { status: 'waiting', busy: true };
     showRound(owner, round);
   };
-  round.review = await requestReview(round, language, { onBusy });
+  const getToken = captchaKey && (() => captchaToken(captchaKey));
+  round.review = await requestReview(round, language, { onBusy, getToken });
   showRound(owner, round);
 }
 

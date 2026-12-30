@@ -26,3 +26,9 @@ test('the privacy page has the same sections in both languages', () => {
   const [en, fr] = read('../public/privacy.html').split('<article').slice(1);
   for (const tag of ['<h2>', '<p', '<strong>', '<a ']) assert.equal(fr.split(tag).length, en.split(tag).length, tag);
 });
+
+test('visitors are not shown the name of the AI model', () => {
+  for (const file of ['index.html', 'privacy.html', 'app.js', 'captcha.js', 'review.js', 'i18n.js']) {
+    assert.doesNotMatch(read(`../public/${file}`), /gemini/i, file);
+  }
+});
