@@ -9,7 +9,8 @@
 // Drafts (draft: true) are only included outside production, so they show up in
 // Netlify deploy previews and locally but never on cloudhopper.ca.
 
-import { cp, mkdir, readdir, readFile, rm, writeFile } from "node:fs/promises";
+import { createHash } from "node:crypto";
+import { cp, mkdir, readdir, readFile, rename, rm, writeFile } from "node:fs/promises";
 import { existsSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -292,9 +293,19 @@ for (const entry of ["styles.css", "script.js", "assets", "admin"]) {
 // The app uses relative links. A <base> keeps them working at /interviewer without a trailing slash.
 const app = path.join(out, "interviewer");
 await cp(path.join(root, "interviewer", "public"), app, { recursive: true });
+// Browsers keep scripts and styles for hours. A folder named after their contents makes every
+// change load at once, and stops old and new files from being mixed.
+const code = (await readdir(app)).filter((file) => /\.(js|css)$/.test(file)).sort();
+const hash = createHash("sha256");
+for (const file of code) hash.update(file).update(await readFile(path.join(app, file)));
+const version = `v-${hash.digest("hex").slice(0, 10)}`;
+await mkdir(path.join(app, version));
+for (const file of code) await rename(path.join(app, file), path.join(app, version, file));
 for (const page of ["index.html", "privacy.html"]) {
   const html = await readFile(path.join(app, page), "utf8");
-  await writeFile(path.join(app, page), html.replace("<head>", '<head>\n  <base href="/interviewer/">'));
+  await writeFile(path.join(app, page), html
+    .replace("<head>", '<head>\n  <base href="/interviewer/">')
+    .replace(/(src|href)="([\w-]+\.(?:js|css))"/g, `$1="${version}/$2"`));
 }
 
 const collections = {
