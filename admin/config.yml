@@ -5,6 +5,8 @@ backend:
   name: github
   repo: Neeshal-Imrit/cloudhopper.ca
   branch: main
+  # Netlify looks up the GitHub login by the site's Netlify address, not the custom domain.
+  site_domain: cloudhopper.netlify.app
   commit_messages:
     create: "Add {{collection}} “{{slug}}”"
     update: "Update {{collection}} “{{slug}}”"
