@@ -198,26 +198,11 @@ nav a:hover { opacity: 1; text-decoration: none; }
   padding: 40px;
 }
 .work-card:hover { transform: translateY(-4px); box-shadow: var(--shadow-hover); }
-.work-card.featured { grid-column: 1 / -1; }
 .org-row { display: flex; align-items: center; gap: 10px; margin-bottom: 18px; font-size: 15px; font-weight: 600; color: var(--ink); }
 .org-emblem { height: 32px; width: auto; }
 .card-tag { font-size: 14px; font-weight: 600; color: var(--accent); margin-bottom: 10px; }
 .work-card h3 { font-size: 32px; margin-bottom: 14px; }
 .work-card > p:not(.card-tag) { color: var(--muted); max-width: 620px; }
-.card-visual {
-  margin: 32px 0 28px;
-  border-radius: var(--radius-md);
-  min-height: 150px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 16px;
-  font-size: 15px;
-  color: var(--muted);
-}
-.visual-cloud { background: linear-gradient(135deg, #e8f1ff, #f1ecff); min-height: 180px; }
-.visual-cloud .glyph { font-size: 56px; font-weight: 700; color: var(--accent); letter-spacing: -0.04em; }
-.visual-cloud .pill { background: #fff; padding: 8px 16px; border-radius: 980px; font-weight: 600; color: #7b5cff; box-shadow: var(--shadow); }
 .card-link {
   margin-top: auto;
   padding-top: 24px !important;
@@ -246,6 +231,7 @@ nav a:hover { opacity: 1; text-decoration: none; }
 .timeline { display: grid; gap: 16px; max-width: 900px; margin: 0 auto; }
 .timeline-item { display: grid; grid-template-columns: 180px 1fr; gap: 32px; padding: 36px 40px; }
 .timeline-date { font-size: 14px; font-weight: 600; color: var(--faint); padding-top: 6px; }
+.timeline-logo { display: block; height: 24px; width: auto; margin-top: 14px; }
 .timeline-heading { margin-bottom: 14px; }
 .timeline-heading h3 { font-size: 24px; letter-spacing: -0.02em; }
 .timeline-heading h3 span { font-weight: 400; color: var(--faint); }
@@ -253,6 +239,8 @@ nav a:hover { opacity: 1; text-decoration: none; }
 .timeline ul { margin: 0; padding-left: 18px; color: var(--muted); }
 .timeline li { margin-bottom: 8px; }
 .timeline li::marker { color: var(--faint); }
+
+.timeline-earlier { max-width: 900px; margin: 28px auto 0; text-align: center; font-size: 15px; color: var(--muted); }
 
 .tags { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
 .tags span {
@@ -423,6 +411,7 @@ nav a[aria-current="page"] { opacity: 1; font-weight: 600; }
   .about-grid { gap: 48px; }
   .timeline-item { grid-template-columns: 1fr; gap: 8px; padding: 28px; }
   .timeline-date { padding-top: 0; }
+  .timeline-logo { margin: 10px 0 6px; }
 }
 
 @media (max-width: 700px) {
