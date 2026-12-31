@@ -9,6 +9,10 @@ The personal portfolio site for Neeshal Imrit, live at https://cloudhopper.ca. I
   - The Writing and Personal projects sections are hidden for now. Set `writing` or `projects` to `true` in `SHOW` at the top of `scripts/build.mjs` to bring one back.
 - A content editor at `/admin/` ([Decap CMS](https://decapcms.org)) to write posts and projects in the browser
 
+## English and French
+
+The home page is in English at `/` (`index.html`) and in French at `/fr/` (`fr/index.html`), with a link in the header to switch. When you change one file, make the same change in the other: `npm test` fails if a role, bullet, link or skill tag is in only one of them. Wording is not compared. Posts and projects are shown in the language they are written in.
+
 ## Writing posts and projects
 
 Open https://cloudhopper.ca/admin/, choose **Login with GitHub**, then pick **Writing** or **Personal projects** and press **New**.

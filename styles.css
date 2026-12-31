@@ -426,7 +426,8 @@ nav a[aria-current="page"] { opacity: 1; font-weight: 600; }
 }
 
 @media (max-width: 700px) {
-  nav a:not(.nav-cta) { display: none; }
+  nav a:not(.nav-cta, .lang-switch) { display: none; }
+  nav { gap: 18px; }
   .hero { padding: 64px 0 24px; }
   .interests { padding-top: 16px; }
   .section { padding: 80px 0; }
