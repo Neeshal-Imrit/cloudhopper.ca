@@ -4,6 +4,7 @@
 // - Turns every Markdown file in content/writing and content/projects into its own page.
 // - Fills the "Personal projects" and "Writing" sections on the home page with the latest entries.
 //
+// - Builds the French home page (fr/index.html) at /fr/.
 // - Copies the entvi interview app (interviewer/public) to /interviewer/.
 //
 // Drafts (draft: true) are only included outside production, so they show up in
@@ -61,18 +62,18 @@ function escapeHtml(value = "") {
 }
 const escapeAttr = escapeHtml;
 
-function formatDate(date, opts = { year: "numeric", month: "long", day: "numeric" }) {
+function formatDate(date, opts = { year: "numeric", month: "long", day: "numeric" }, locale = "en-US") {
   if (!date) return "";
-  return new Date(date).toLocaleDateString("en-US", { ...opts, timeZone: "UTC" });
+  return new Date(date).toLocaleDateString(locale, { ...opts, timeZone: "UTC" });
 }
 
 function isoDate(date) {
   return date ? new Date(date).toISOString().slice(0, 10) : "";
 }
 
-function readingTime(markdown) {
+function readingTime(markdown, label = "min read") {
   const words = markdown.trim().split(/\s+/).filter(Boolean).length;
-  return `${Math.max(1, Math.round(words / 220))} min read`;
+  return `${Math.max(1, Math.round(words / 220))} ${label}`;
 }
 
 function plainExcerpt(markdown, length = 160) {
@@ -172,15 +173,22 @@ function draftBadge(item) {
   return item.draft ? '<span class="draft-badge">Draft</span>' : "";
 }
 
-function card(item) {
+// Labels on the cards of each home page. The entries themselves are shown as written.
+const CARD_LABELS = {
+  en: { locale: "en-US", minutes: "min read", attachment: "attachment", attachments: "attachments", post: "Read post", project: "View project" },
+  fr: { locale: "fr-CA", minutes: "min de lecture", attachment: "pièce jointe", attachments: "pièces jointes", post: "Lire l’article", project: "Voir le projet" },
+};
+
+function card(item, lang = "en") {
+  const t = CARD_LABELS[lang];
   const meta = item.collection === "writing"
-    ? `${formatDate(item.date)} · ${readingTime(item.body)}`
-    : formatDate(item.date, { year: "numeric", month: "long" });
+    ? `${formatDate(item.date, undefined, t.locale)} · ${readingTime(item.body, t.minutes)}`
+    : formatDate(item.date, { year: "numeric", month: "long" }, t.locale);
   const cover = item.cover
     ? `<div class="entry-cover"><img src="${escapeAttr(item.cover)}" alt="" loading="lazy"></div>`
     : "";
   const extras = item.collection === "projects" && item.attachments.length
-    ? `<span class="entry-files">${item.attachments.length} attachment${item.attachments.length > 1 ? "s" : ""}</span>`
+    ? `<span class="entry-files">${item.attachments.length} ${item.attachments.length > 1 ? t.attachments : t.attachment}</span>`
     : "";
   return `<a class="card entry-card reveal" href="${item.url}">
   ${cover}
@@ -188,7 +196,7 @@ function card(item) {
     <p class="card-tag">${escapeHtml(meta)}${draftBadge(item)}</p>
     <h3>${escapeHtml(item.title)}</h3>
     <p>${escapeHtml(item.summary)}</p>
-    <span class="entry-more">${item.collection === "writing" ? "Read post" : "View project"} <span aria-hidden="true">›</span>${extras}</span>
+    <span class="entry-more">${item.collection === "writing" ? t.post : t.project} <span aria-hidden="true">›</span>${extras}</span>
   </div>
 </a>`;
 }
@@ -196,7 +204,7 @@ function card(item) {
 function listPage(name, items) {
   const s = SECTIONS[name];
   const grid = items.length
-    ? `<div class="entry-grid">${items.map(card).join("\n")}</div>`
+    ? `<div class="entry-grid">${items.map((item) => card(item)).join("\n")}</div>`
     : `<p class="empty-state reveal">The first ${s.singular} is on its way. Check back soon.</p>`;
   return layout({
     title: `${s.title} · Neeshal Imrit`,
@@ -269,13 +277,13 @@ ${item.html}
   });
 }
 
-// Fill <!-- build:NAME --> in index.html with the latest cards, and drop
+// Fill <!-- build:NAME --> in a home page with the latest cards, and drop
 // <!-- if:NAME --> … <!-- endif:NAME --> blocks when there is nothing to show.
-function renderHome(html, collections) {
+function renderHome(html, collections, lang) {
   for (const [name, items] of Object.entries(collections)) {
     const ifBlock = new RegExp(`<!-- if:${name} -->([\\s\\S]*?)<!-- endif:${name} -->`, "g");
     html = html.replace(ifBlock, (_, inner) => (items.length ? inner : ""));
-    html = html.replace(`<!-- build:${name} -->`, items.slice(0, HOME_LIMIT).map(card).join("\n"));
+    html = html.replace(`<!-- build:${name} -->`, items.slice(0, HOME_LIMIT).map((item) => card(item, lang)).join("\n"));
   }
   return html;
 }
@@ -329,7 +337,10 @@ const collections = {
 };
 
 const home = await readFile(path.join(root, "index.html"), "utf8");
-await writeFile(path.join(out, "index.html"), withVersions(renderHome(home, collections)));
+await writeFile(path.join(out, "index.html"), withVersions(renderHome(home, collections, "en")));
+
+const french = await readFile(path.join(root, "fr", "index.html"), "utf8");
+await writePage("fr", renderHome(french, collections, "fr"));
 
 for (const [name, items] of Object.entries(collections)) {
   if (!SHOW[name]) continue;
